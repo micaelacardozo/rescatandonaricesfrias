@@ -1,0 +1,1685 @@
+/* =========================================================
+   Rescatando Narices Frías - styles.css
+   HTML + CSS propios, sin frameworks.
+   Layout macro: CSS Grid (12 columnas desktop / 4 mobile)
+   Microcomposición: Flexbox
+   Container Queries: tarjetas de animales
+   Breakpoints: solo desktop (base) y mobile (max-width: 768px)
+   ========================================================= */
+
+/* ---------- 1. CUSTOM PROPERTIES (Etapa 2) ---------- */
+:root {
+  /* Paleta de colores */
+  --color-primario: #D53664;
+  --color-secundario: #EA94A7;
+  --color-fondo: #FFFFFF;
+  --color-neutro: #3C3C3C;
+  --color-texto: #000000;
+  --color-primario-oscuro: color-mix(in srgb, var(--color-primario) 80%, #000); /* hover de botones */
+  --color-secundario-oscuro: color-mix(in srgb, var(--color-secundario) 85%, #000); /* hover de tarjetas */
+
+  /* Escala tipográfica
+     Texto en bloques: --texto-base (24px) -> es el tamaño mínimo de texto en desktop
+     Títulos: --texto-lg (32px) y --texto-display (40px)
+     Botones: --texto-boton (20px)
+     --texto-sm queda definida (se usa en mobile) */
+  --texto-sm: 16px;
+  --texto-base: 24px;
+  --texto-lg: 32px;
+  --texto-display: 40px;
+  --texto-boton: 20px;
+
+  /* Escala de espaciado */
+  --espacio-interno: 16px;    /* xs */
+  --espacio-contenido: 24px;  /* sm */
+  --espacio-seccion: 32px;    /* md */
+  --espacio-amplio: 40px;     /* lg */
+
+  /* Grilla base */
+  --columnas: 12;             /* desktop: 12 / mobile: 4 */
+  --margen: clamp(20px, 9vw, 160px);   /* márgenes laterales: en 1280px da ~115px por lado */
+  --gap: 20px;
+
+  /* Cuánto se monta "¿Quiénes somos?" sobre la imagen principal
+     (subilo para que se meta más en la imagen, bajalo para que suba menos) */
+  --solape-hero: 100px;
+
+  /* Extras de diseño */
+  --radio: 16px;
+  --sombra: 0 4px 12px rgb(0 0 0 / 0.15);
+  --fuente: "Madimi One", "Poppins", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+/* ---------- 2. RESET / BASE ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;   /* header / main / footer */
+  font-family: var(--fuente);
+  font-size: var(--texto-base);        /* texto en bloques: 24px */
+  line-height: 1.5;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  /* Madimi One solo existe en peso 400: evita la negrita artificial del navegador */
+  font-synthesis-weight: none;
+  /* Las decoraciones pueden sobresalir sin generar scroll horizontal */
+  overflow-x: clip;
+}
+
+/* Botones, inputs y textarea heredan la fuente del sitio */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1, h2, h3, p, ul, figure, address {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+address {
+  font-style: normal;
+}
+
+a {
+  color: var(--color-primario);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 3px;
+}
+
+h1 {
+  font-size: var(--texto-display);   /* 40px */
+  line-height: 1.15;
+  color: var(--color-primario);
+}
+
+h2 {
+  font-size: var(--texto-lg);        /* 32px */
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: var(--texto-lg);        /* 32px */
+  line-height: 1.2;
+}
+
+/* ---------- 3. ÁTOMOS ---------- */
+
+/* Botón de adopción */
+.btn-adopcion,
+.donaciones__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-interno) var(--espacio-contenido);
+  border: 0;
+  border-radius: var(--radio);
+  background-color: var(--color-primario);
+  color: var(--color-fondo);
+  font: inherit;
+  font-size: var(--texto-boton);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn-adopcion:hover,
+.donaciones__boton:hover {
+  background-color: var(--color-primario-oscuro);
+  transform: translateY(-2px);
+}
+
+/* Botón de colaboración */
+.btn-colaboracion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-interno) var(--espacio-contenido);
+  border: 2px solid var(--color-primario);
+  border-radius: var(--radio);
+  background-color: var(--color-fondo);
+  color: var(--color-primario);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-colaboracion:hover {
+  background-color: var(--color-primario);
+  color: var(--color-fondo);
+}
+
+/* Botón secundario */
+.btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-interno) var(--espacio-contenido);
+  border-radius: var(--radio);
+  background-color: var(--color-primario);
+  color: var(--color-fondo);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-secundario:hover {
+  background-color: var(--color-primario-oscuro);
+}
+
+/* Página actual en el menú */
+.btn-secundario[aria-current="page"] {
+  background-color: var(--color-primario-oscuro);
+}
+
+/* Campo de texto */
+.campo-texto,
+.formulario__campo {
+  width: 100%;
+  padding: var(--espacio-interno);
+  border: 2px solid var(--color-neutro);
+  border-radius: var(--radio);
+  background-color: var(--color-neutro);
+  color: var(--color-fondo);   /* letras blancas para que se lean sobre el gris */
+  font: inherit;
+  font-size: var(--texto-base);
+}
+
+.campo-texto::placeholder,
+.formulario__campo::placeholder {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.campo-texto:focus,
+.formulario__campo:focus {
+  border-color: var(--color-primario);
+  outline: none;
+}
+
+.formulario__campo--mensaje {
+  min-height: 140px;
+  resize: vertical;
+}
+
+/* Icono */
+.icono-base {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* Etiqueta de estado */
+.etiqueta-estado {
+  display: inline-block;
+  padding: 4px var(--espacio-interno);
+  border-radius: 999px;
+  background-color: var(--color-secundario);
+  color: var(--color-texto);
+  font-size: var(--texto-base);
+  font-weight: 700;
+}
+
+/* Imágenes de animales */
+.img-animal {
+  width: 100%;
+  object-fit: cover;
+  border-radius: var(--radio);
+}
+
+/* Logo de la ONG */
+.logo-principal {
+  width: auto;
+  height: 64px;
+}
+
+/* ---------- 4. ESTRUCTURA MACRO (CSS GRID) ---------- */
+
+/* Header y footer: todo el ancho. Main: grilla de 12 col con margen lateral (--margen) */
+.main {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--espacio-amplio);
+  align-content: start;
+  padding: var(--espacio-amplio) var(--margen);
+}
+
+/* Por defecto cada sección ocupa las 12 columnas */
+.main > * {
+  grid-column: 1 / -1;
+}
+
+/* Secciones que, a su vez, usan la misma grilla de 12 columnas */
+.hero,
+.nosotros,
+.adopciones__grupo,
+.adopciones__lista,
+.actividades__grid,
+.info-doble,
+.requisitos,
+.quienes-somos,
+.donaciones__encabezado {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+
+/* ---------- 5. ORGANISMOS ---------- */
+
+/* ----- Encabezado y navegación (.nav-bar) ----- */
+.header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--espacio-contenido);
+  padding: var(--espacio-interno) var(--margen);
+  background-color: var(--color-secundario);
+}
+
+.header__logo-link {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-interno);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.header__logo-texto {
+  font-size: var(--texto-base);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.nav-bar__lista {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--espacio-interno);
+}
+
+/* Botones del menú: pastilla con letras negras */
+.nav-bar__link {
+  padding: 4px var(--espacio-interno);
+  border-radius: 999px;
+  color: var(--color-texto);
+  font-size: var(--texto-boton);
+  line-height: 1.4;
+}
+
+/* ----- Hero (.hero-section) ----- */
+
+/* El main de la home no deja espacio arriba: el hero queda pegado al header */
+.main:has(> .hero) {
+  padding-top: 0;
+}
+
+/* Hero a todo el ancho: cancela el margen lateral del main */
+.hero {
+  grid-template-rows: 1fr;
+  position: relative;
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--margen));
+  /* Cancela el row-gap del main: la sección siguiente arranca justo donde termina el hero */
+  margin-bottom: calc(-1 * var(--espacio-amplio));
+  grid-column: 1 / -1;
+  border-radius: 0;
+  min-height: 420px;
+}
+
+.hero__imagen,
+.hero__contenido {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+.hero__imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Título centrado en la imagen */
+.hero__contenido {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-amplio);
+  text-align: center;
+}
+
+.hero__titulo {
+  color: var(--color-primario);
+  text-shadow: 0 2px 6px rgb(255 255 255 / 0.8);
+}
+
+/* ----- ¿Quiénes somos? (inicio) ----- */
+.nosotros {
+  /* Se monta sobre la imagen principal: sube con margen negativo
+     y queda por encima del hero (z-index) */
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--solape-hero));
+  /* Título y gatito arrancan a la misma altura */
+  align-items: start;
+  padding-top: 0;
+}
+
+.nosotros__texto {
+  grid-column: 1 / span 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-contenido);
+  padding-top: 40px;   /* baja solo el texto para alinearlo con el gatito */
+}
+
+.nosotros__titulo,
+.nosotros h2 {
+  color: var(--color-primario);
+}
+
+/* Texto de "¿Quiénes somos?": bloque de texto, 24px */
+.nosotros__descripcion,
+.nosotros__texto p {
+  font-size: var(--texto-base);
+  line-height: 1.5;
+}
+
+/* Botón «Conocé más» */
+.nosotros__texto > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px var(--espacio-interno);
+  border-radius: 999px;
+  background-color: var(--color-primario);
+  color: var(--color-fondo);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.nosotros__texto > a:hover {
+  background-color: var(--color-primario-oscuro);
+  transform: translateY(-2px);
+}
+
+/* Imagen del gatito: misma fila que el título */
+.nosotros__figura {
+  grid-column: 8 / -1;
+  grid-row: 1;
+  align-self: start;
+  padding: 0 var(--espacio-amplio);
+}
+
+/* ----- Grilla de animales en adopción (.grilla-animales) ----- */
+.adopciones {
+  display: grid;
+  row-gap: var(--espacio-seccion);
+}
+
+.adopciones__titulo,
+.adopciones > h2,
+.actividades__titulo,
+.equipo__titulo,
+.contacto__titulo {
+  font-size: var(--texto-lg);
+  color: var(--color-primario);
+  text-align: left;
+}
+
+.adopciones__grupo {
+  row-gap: var(--espacio-contenido);
+}
+
+.adopciones__subtitulo {
+  grid-column: 1 / -1;
+  font-size: var(--texto-base);   /* 24px: menor jerarquía que el título de sección (32px) */
+  color: var(--color-neutro);
+}
+
+/* Lista de tarjetas: máximo 5 por fila en pantalla ancha.
+   Cada columna mide al menos 1/5 del ancho (o 200px), así que nunca hay
+   más de 5 y, si el espacio no alcanza, baja a 4, 3... sin media queries */
+.adopciones__lista {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(200px, calc((100% - 4 * var(--gap)) / 5)), 1fr)
+  );
+  row-gap: var(--espacio-contenido);
+}
+
+.adopciones__item {
+  grid-column: auto;
+
+  /* CONTAINER QUERY: el <li> es el contenedor; la tarjeta que tiene adentro
+     se adapta al ancho de este contenedor, no al del viewport */
+  container-type: inline-size;
+  container-name: animal;
+}
+
+.tarjeta-animal__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Estado base (contenedor angosto): compacta, imagen cuadrada, nombre de 24px */
+.tarjeta-animal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background-color: var(--color-secundario);
+  box-shadow: var(--sombra);
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.tarjeta-animal__link:hover .tarjeta-animal {
+  background-color: var(--color-secundario-oscuro);
+  transform: translateY(-4px);
+}
+
+.tarjeta-animal__imagen {
+  aspect-ratio: 1 / 1;
+  border-radius: 0;
+}
+
+.tarjeta-animal__nombre {
+  padding: var(--espacio-interno) 8px;
+  font-size: var(--texto-base);
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-primario);
+}
+
+/* Contenedor de 250px o más: imagen panorámica y más aire en el nombre */
+@container animal (min-width: 250px) {
+  .tarjeta-animal__imagen {
+    aspect-ratio: 4 / 3;
+  }
+
+  .tarjeta-animal__nombre {
+    padding: var(--espacio-contenido) var(--espacio-interno);
+    font-size: var(--texto-base);
+  }
+}
+
+/* Contenedor muy ancho (350px o más): nombre aún más destacado */
+@container animal (min-width: 350px) {
+  .tarjeta-animal__nombre {
+    font-size: var(--texto-lg);
+  }
+}
+
+/* ----- Cómo ayudar (donaciones / tránsito / adopción) ----- */
+.actividades {
+  display: grid;
+  row-gap: var(--espacio-seccion);
+}
+
+.actividades__grid {
+  row-gap: var(--gap);
+}
+
+.actividades__titulo {
+  font-size: var(--texto-lg);
+}
+
+/* Todas las tarjetas: fondo secundario con borde oscuro */
+.actividades__tarjeta {
+  grid-column: span 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-contenido);
+  border: 2px solid var(--color-neutro);
+  border-radius: var(--radio);
+  background-color: var(--color-secundario);
+  color: var(--color-texto);
+  font-size: var(--texto-base);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Tarjetas presionables (donaciones y tránsito) */
+.tarjeta-donar {
+  transition: background-color 0.2s;
+}
+
+.tarjeta-donar:hover {
+  background-color: var(--color-secundario-oscuro);
+}
+
+.actividades__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-interno);
+  width: 100%;
+  color: var(--color-texto);
+  font-size: var(--texto-base);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Tarjeta de adopción (ancha): icono / texto / botón */
+.tarjeta-adopcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-contenido);
+  text-align: left;
+}
+
+.actividades__tarjeta--ancha {
+  grid-column: 1 / -1;
+}
+
+/* Título y descripción alineados a la izquierda entre sí
+   (el bloque completo queda centrado entre el icono y el botón) */
+.actividades__cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: max-content;
+  margin-inline: auto;
+  text-align: left;
+}
+
+.actividades__cuerpo h3 {
+  font-size: var(--texto-lg);
+  color: var(--color-primario);
+}
+
+.actividades__cuerpo p {
+  font-size: var(--texto-base);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.actividades__icono {
+  width: 64px;
+  height: 64px;
+}
+
+.tarjeta-adopcion .actividades__icono {
+  width: 96px;
+  height: 96px;
+}
+
+/* Botones de las tarjetas (adopción, equipo y contacto):
+   pastilla, letras negras, hover con la variación oscura */
+.tarjeta-adopcion .btn-adopcion,
+.item-info a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px var(--espacio-interno);
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--color-primario);
+  color: var(--color-texto);
+  font-size: var(--texto-boton);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.tarjeta-adopcion .btn-adopcion:hover,
+.item-info a:hover {
+  background-color: var(--color-primario-oscuro);
+  color: var(--color-texto);
+  transform: translateY(-2px);
+}
+
+/* ----- Equipo y contacto (6 columnas cada uno) ----- */
+.info-doble {
+  row-gap: var(--espacio-amplio);
+}
+
+.seccion-equipo,
+.seccion-contacto {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-interno);
+}
+
+/* Ítem de información: icono a la izquierda, texto y botón centrados */
+.item-info {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--espacio-contenido);
+  row-gap: var(--espacio-interno);
+  padding: var(--espacio-contenido);
+  border: 2px solid var(--color-neutro);
+  border-radius: var(--radio);
+  background-color: var(--color-secundario);
+  color: var(--color-texto);
+  font-size: var(--texto-base);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.item-info > img {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.item-info > :not(img) {
+  grid-column: 2;
+  justify-self: center;
+}
+
+/* ----- Requisitos / Voluntariado (adopciones.html y transitos.html) ----- */
+.main:has(.requisitos) {
+  --bajada-huellas: 340px;   /* cuánto bajan las huellas desde arriba */
+  position: relative;
+}
+
+.requisitos {
+  row-gap: var(--espacio-seccion);
+  /* Container query: las imágenes decorativas se adaptan al ancho de esta sección */
+  container-type: inline-size;
+  container-name: requisitos;
+}
+
+/* Título alineado a la izquierda */
+.requisitos__titulo {
+  grid-column: 1 / -1;
+  text-align: left;
+}
+
+.requisitos__tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-contenido);
+  padding: var(--espacio-amplio);
+  border-radius: var(--radio);
+  background-color: var(--color-secundario);
+}
+
+/* Adopciones y tránsitos: los rectángulos ocupan TODO el ancho entre márgenes */
+.requisitos__tarjeta--intro,
+.requisitos__tarjeta--condiciones,
+.requisitos__tarjeta--antes,
+.requisitos__tarjeta--implica,
+.requisitos__tarjeta--brindamos {
+  grid-column: 1 / -1;
+  padding: var(--espacio-amplio) 56px;
+}
+
+/* Tarjetas con imagen decorativa. Cada una define:
+   --ancho-figura     = tamaño de la imagen (FIJO: no se achica al achicar la pantalla)
+   --sobresale-figura = cuánto sobresale hacia la derecha del rectángulo
+                        (como máximo hasta el borde de la pantalla)
+   --desplaza-figura  = ajuste vertical: la imagen está centrada con el rectángulo;
+                        positivo = baja, negativo = sube */
+
+/* Adopciones - 1ª imagen (casita) */
+.requisitos__tarjeta--intro {
+  --ancho-figura: 250px;
+  --sobresale-figura: 110px;
+  --desplaza-figura: -30px;
+}
+
+/* Adopciones - 2ª imagen (corazón) */
+.requisitos__tarjeta--antes {
+  --ancho-figura: 460px;
+  --sobresale-figura: 160px;
+  --desplaza-figura: 0px;
+}
+
+/* Tránsitos - 1ª imagen */
+.requisitos__tarjeta--implica {
+  --ancho-figura: 360px;
+  --sobresale-figura: 130px;
+  --desplaza-figura: 30px;
+}
+
+/* Tránsitos - 2ª imagen */
+.requisitos__tarjeta--brindamos {
+  --ancho-figura: 400px;
+  --sobresale-figura: 130px;
+  --desplaza-figura: 0px;
+}
+
+/* El texto no se mete debajo de la imagen.
+   --sobresale = lo que realmente sobresale (nunca más que el margen derecho) */
+.requisitos__tarjeta--intro,
+.requisitos__tarjeta--antes,
+.requisitos__tarjeta--implica,
+.requisitos__tarjeta--brindamos {
+  --sobresale: min(var(--sobresale-figura), var(--margen));
+  padding-right: calc(var(--ancho-figura) - var(--sobresale) + 24px);
+}
+
+/* Imagen decorativa: centrada verticalmente con el rectángulo, sobre su lado derecho,
+   de tamaño fijo. Puede sobresalir de los márgenes (arriba, abajo y a la derecha). */
+.requisitos__tarjeta--intro .requisitos__figura,
+.requisitos__tarjeta--antes .requisitos__figura,
+.requisitos__tarjeta--implica .requisitos__figura,
+.requisitos__tarjeta--brindamos .requisitos__figura {
+  position: absolute;
+  top: calc(50% + var(--desplaza-figura));
+  bottom: auto;
+  right: calc(-1 * var(--sobresale));
+  left: auto;
+  z-index: 2;
+  width: var(--ancho-figura);
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+/* CONTAINER QUERY: cuando la sección se angosta, la imagen no se achica ni tapa
+   el texto: pasa a ir debajo del texto, centrada y con su tamaño fijo */
+@container requisitos (max-width: 800px) {
+  .requisitos__tarjeta--intro,
+  .requisitos__tarjeta--antes,
+  .requisitos__tarjeta--implica,
+  .requisitos__tarjeta--brindamos {
+    padding-right: 56px;
+  }
+
+  .requisitos__tarjeta--intro .requisitos__figura,
+  .requisitos__tarjeta--antes .requisitos__figura,
+  .requisitos__tarjeta--implica .requisitos__figura,
+  .requisitos__tarjeta--brindamos .requisitos__figura {
+    position: static;
+    align-self: center;
+    width: min(var(--ancho-figura), 100%);
+    margin: 0;
+    transform: none;
+  }
+}
+
+.requisitos__figura img {
+  width: 100%;
+  height: auto;
+}
+
+.requisitos__subtitulo {
+  color: var(--color-primario);
+}
+
+.requisitos__texto {
+  font-size: var(--texto-base);
+}
+
+.requisitos__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-interno);
+}
+
+.requisitos__item {
+  position: relative;
+  padding-left: var(--espacio-contenido);
+}
+
+/* Viñeta: punto rosa (color primario) */
+.requisitos__item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-primario);
+}
+
+.requisitos__accion {
+  display: flex;
+}
+
+.requisitos__figura {
+  margin-top: auto;
+}
+
+.huellas-vertical {
+  justify-self: end;
+  width: 120px;
+  opacity: 0.8;
+}
+
+/* Huellas verticales: decorativas, en el margen izquierdo (fuera de los rectángulos).
+   OJO: `grid-column/grid-row: auto` es lo que hace que `left` se mida desde el
+   borde de la pantalla y no desde donde empiezan los rectángulos.
+   Para moverlas: cambiá `left` (horizontal) o --bajada-huellas (vertical).
+   (la imagen tiene que estar directamente dentro del <main>) */
+.main:has(.requisitos) .huellas-vertical {
+  position: absolute;
+  grid-column: auto;
+  grid-row: auto;
+  top: var(--bajada-huellas);
+  left: 8px;
+  z-index: 0;
+  width: clamp(56px, calc(var(--margen) - 24px), 110px);
+  height: calc(100% - var(--bajada-huellas) - var(--espacio-amplio));
+  object-fit: contain;
+  object-position: left top;
+  justify-self: auto;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Solo desktop: un poco más de aire abajo para la imagen que sobresale de la última tarjeta */
+@media (min-width: 769px) {
+  .main:has(.requisitos) {
+    padding-bottom: calc(var(--espacio-amplio) + 90px);
+  }
+}
+
+/* ----- ¿Quiénes somos? (nosotros.html) ----- */
+.quienes-somos {
+  row-gap: var(--espacio-contenido);
+}
+
+/* Título alineado a la izquierda */
+.quienes-somos__titulo {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  text-align: left;
+}
+
+/* Cuadro rosa: ocupa todo el ancho */
+.quienes-somos__tarjeta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-contenido);
+  padding: var(--espacio-amplio);
+  border-radius: var(--radio);
+  background-color: var(--color-secundario);
+}
+
+/* Texto legal: debajo del cuadro rosa */
+.quienes-somos__legal {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  text-align: center;
+}
+
+/* Imagen: debajo del texto legal, centrada */
+.quienes-somos__figura {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  justify-self: center;
+}
+
+.quienes-somos__figura img {
+  margin-inline: auto;
+}
+
+/* Huellas verticales: pegadas al borde izquierdo, rellenando el margen.
+   --bajada-huellas controla cuánto bajan (subilo para que bajen más). */
+.main:has(.quienes-somos) {
+  --bajada-huellas: 700px;
+  position: relative;
+}
+
+.main:has(.quienes-somos) .huellas-vertical {
+  position: absolute;
+  top: var(--bajada-huellas);
+  left: 0;
+  width: var(--margen);
+  height: calc(100% - var(--bajada-huellas) - var(--espacio-amplio));
+  object-fit: contain;
+  object-position: center top;
+}
+
+/* Solo desktop: la página de Nosotros se alarga para que las huellas
+   terminen antes del footer y no lo toquen */
+@media (min-width: 769px) {
+  .main:has(.quienes-somos) {
+    min-height: calc(var(--bajada-huellas) + 400px);
+    padding-bottom: calc(var(--espacio-amplio) + 80px);
+  }
+}
+
+/* ----- Equipo (organigrama) ----- */
+.main:has(.organigrama) {
+  --bajada-huellas: 260px;   /* cuánto bajan las huellas desde arriba */
+  --bajada-icono: 200px;     /* altura del logo de equipo en el margen derecho */
+  position: relative;
+}
+
+/* La sección mide lo mismo que la grilla de tarjetas (740px) y va centrada:
+   así el título queda alineado con el borde izquierdo de la fila de vicepresidente */
+.organigrama {
+  display: grid;
+  row-gap: var(--espacio-seccion);
+  justify-self: center;
+  width: min(100%, 740px);
+}
+
+.organigrama__titulo {
+  font-size: var(--texto-lg);
+  color: var(--color-primario);
+  text-align: left;
+}
+
+/* Grilla de 2 columnas iguales */
+.organigrama__lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-contenido) var(--gap);
+}
+
+.organigrama__item {
+  grid-column: auto;
+  display: flex;
+}
+
+/* Presidente: sola, arriba de todo, centrada y del mismo ancho que una columna */
+.organigrama__item--presidente {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--gap)) / 2);
+}
+
+.organigrama__tarjeta {
+  width: 100%;
+  padding: var(--espacio-contenido);
+  border-radius: var(--radio);
+  background-color: var(--color-secundario);
+  text-align: center;
+}
+
+/* El cargo funciona como título de la tarjeta */
+.organigrama__cargo {
+  font-size: var(--texto-lg);
+  color: var(--color-primario);
+}
+
+.organigrama__condicion {
+  font-size: var(--texto-base);
+  line-height: 1;
+  text-transform: capitalize;
+  color: var(--color-primario);
+}
+
+.organigrama__nombre {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+/* Logo de equipo: margen derecho */
+.organigrama__icono {
+  position: absolute;
+  top: var(--bajada-icono);
+  right: 12px;
+  width: calc(var(--margen) - 12px);
+  height: auto;
+  object-fit: contain;
+}
+
+/* En pantallas anchas sobra lugar a la derecha: el logo crece */
+@media (min-width: 1000px) {
+  .organigrama__icono {
+    width: calc(var(--margen) + 20px);
+  }
+}
+
+/* Huellas verticales: margen izquierdo */
+.main:has(.organigrama) .huellas-vertical {
+  position: absolute;
+  top: var(--bajada-huellas);
+  left: 0;
+  width: var(--margen);
+  height: calc(100% - var(--bajada-huellas) - var(--espacio-amplio));
+  object-fit: contain;
+  object-position: center top;
+}
+
+/* ----- Contacto (formulario) ----- */
+.seccion-formulario {
+  grid-column: 4 / span 6;      /* 6 columnas centradas */
+  display: grid;
+  row-gap: var(--espacio-seccion);
+}
+
+/* Título alineado a la izquierda del formulario */
+.formulario__titulo {
+  text-align: left;
+}
+
+.formulario__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-contenido);
+  padding: var(--espacio-amplio);
+  border-radius: var(--radio);
+  background-color: var(--color-secundario);
+}
+
+.formulario__subtitulo {
+  font-size: var(--texto-lg);
+}
+
+.formulario__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-interno);
+}
+
+.formulario__enviar {
+  align-self: flex-start;
+}
+
+/* Modal de agradecimiento */
+.modal {
+  max-width: 480px;
+  width: calc(100% - 2 * var(--margen));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.modal::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+.modal__contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-contenido);
+  padding: var(--espacio-amplio);
+  text-align: center;
+}
+
+.modal__titulo {
+  font-size: var(--texto-lg);
+  color: var(--color-primario);
+}
+
+.modal__nombre {
+  font-weight: 700;
+}
+
+/* ----- Donaciones (sección de donación) ----- */
+
+/* Container query: la imagen de comida se adapta al ancho de la página */
+.main:has(.donaciones__bloque) {
+  position: relative;
+  container-type: inline-size;
+  container-name: donaciones;
+}
+
+/* Título alineado a la izquierda, donde arranca el primer rectángulo rosa */
+.donaciones__encabezado {
+  position: static;
+  align-items: center;
+  justify-items: start;
+}
+
+.donaciones__titulo {
+  grid-column: 4 / span 6;
+  grid-row: 1;
+  text-align: left;
+}
+
+/* Icono de donar: sale del lado derecho de la pantalla, sobre el margen.
+   (position: absolute se mide desde el <main>; `right` negativo lo hace asomar fuera de la pantalla) */
+.donaciones__icono-titulo {
+  position: absolute;
+  grid-column: auto;
+  grid-row: auto;
+  top: var(--espacio-interno);
+  right: -8px;
+  width: clamp(80px, calc(var(--margen) + 16px), 150px);
+  pointer-events: none;
+}
+
+/* Cada bloque ocupa 6 columnas centradas, siempre con fondo rosa (color secundario).
+   Variables para la imagen de comida (la que va al lado del rectángulo):
+   --ancho-figura     = tamaño fijo de la imagen
+   --sobresale-figura = cuánto sobresale hacia la derecha del rectángulo
+   --desplaza-figura  = ajuste vertical (positivo baja, negativo sube) */
+.donaciones__bloque {
+  --ancho-figura: 300px;
+  --sobresale-figura: 250px;
+  --desplaza-figura: 0px;
+  position: relative;
+  grid-column: 4 / span 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-interno);
+  padding: var(--espacio-contenido);
+  border-radius: var(--radio);
+  background-color: var(--color-secundario);
+}
+
+/* El texto del bloque con imagen no se mete debajo de ella */
+.donaciones__bloque:has(.donaciones__imagen-comida) {
+  padding-right: calc(var(--ancho-figura) - var(--sobresale-figura) + 24px);
+}
+
+.donaciones__subtitulo {
+  font-size: var(--texto-lg);
+  color: var(--color-primario);
+}
+
+.donaciones__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: disc;
+  padding-left: var(--espacio-contenido);
+}
+
+.donaciones__lista li::marker {
+  color: var(--color-primario);
+}
+
+.donaciones__lista--datos {
+  list-style: none;
+  padding-left: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Suscripciones: sin cuadros blancos, todo sobre el rosa del bloque */
+.donaciones__suscripciones {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-interno) var(--espacio-contenido);
+}
+
+.donaciones__suscripcion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  background-color: transparent;
+}
+
+/* Imagen de comida: centrada con el rectángulo, sobre su lado derecho, tamaño fijo */
+.donaciones__imagen-comida {
+  position: absolute;
+  top: calc(50% + var(--desplaza-figura));
+  right: calc(-1 * var(--sobresale-figura));
+  z-index: 2;
+  width: var(--ancho-figura);
+  max-width: none;
+  border-radius: 0;
+  transform: translateY(-50%);
+}
+
+/* Lugares para dejar donaciones: sin cuadros blancos, con los íconos de ubicación alineados.
+   La lista es una grilla de 2 columnas (nombre | dirección): cada fila del HTML
+   se "disuelve" (display: contents) para que todas las direcciones queden alineadas */
+.donaciones__lugares {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px var(--espacio-contenido);
+}
+
+.donaciones__lugar {
+  display: contents;
+}
+
+.donaciones__lugar-nombre {
+  position: relative;
+  padding-left: var(--espacio-contenido);
+  font-weight: 700;
+}
+
+.donaciones__lugar-direccion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.donaciones__lugar-icono {
+  width: 24px;
+  height: 24px;
+}
+
+/* Viñeta: punto rosa (color primario) */
+.donaciones__lugar-nombre::before,
+.donaciones__suscripcion > :first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-primario);
+}
+
+.donaciones__suscripcion > :first-child {
+  position: relative;
+  padding-left: var(--espacio-contenido);
+}
+
+/* Redes: íconos centrados en el bloque */
+.donaciones__redes {
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  gap: var(--espacio-interno);
+}
+
+/* Huellas decorativas a un costado */
+.donaciones__huellas {
+  position: absolute;
+  top: var(--espacio-contenido);
+  width: 80px;
+  opacity: 0.8;
+}
+
+.donaciones__huellas--1 { left: calc(-80px - var(--gap)); }
+.donaciones__huellas--2 { right: calc(-80px - var(--gap)); }
+.donaciones__huellas--3 { left: calc(-80px - var(--gap)); }
+
+/* CONTAINER QUERY: cuando la página se angosta, los bloques ocupan todo el ancho
+   y la imagen de comida pasa debajo del texto, centrada y con su tamaño fijo */
+@container donaciones (max-width: 820px) {
+  .donaciones__titulo,
+  .donaciones__bloque {
+    grid-column: 1 / -1;
+  }
+
+  .donaciones__bloque:has(.donaciones__imagen-comida) {
+    padding-right: var(--espacio-contenido);
+  }
+
+  .donaciones__imagen-comida {
+    position: static;
+    align-self: center;
+    width: min(var(--ancho-figura), 100%);
+    transform: none;
+  }
+}
+
+/* ----- Pie de página (.footer) ----- */
+.footer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: var(--espacio-contenido);
+  padding: calc(var(--espacio-amplio) + 48px) var(--margen) var(--espacio-amplio);
+  background-color: var(--color-secundario);
+  color: var(--color-primario);
+  font-size: var(--texto-base);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Ola superior (decorativa). Si tu HTML ya trae la ola como imagen,
+   borrá este bloque y el padding-top extra de arriba */
+.footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h1440v40c-240 40-480 40-720 10S240 10 0 50z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.footer__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-interno);
+}
+
+.footer__titulo {
+  font-size: var(--texto-base);
+}
+
+.footer__redes {
+  display: flex;
+  gap: var(--espacio-interno);
+}
+
+.footer__link {
+  display: block;
+}
+
+.footer__logo {
+  height: 96px;
+}
+
+.footer__contacto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer__icono {
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------- BOTONES: más grandes y siempre con letras negras ----------
+   Va después de todos los estilos de botones para que los pise */
+.btn-adopcion,
+.donaciones__boton,
+.btn-colaboracion,
+.btn-secundario,
+.nosotros__texto > a,
+.tarjeta-adopcion .btn-adopcion,
+.item-info a,
+.nav-bar__link {
+  min-height: 48px;
+  padding: 10px var(--espacio-contenido);
+  font-size: var(--texto-boton);   /* 20px */
+  color: var(--color-texto);
+}
+
+.btn-adopcion:hover,
+.donaciones__boton:hover,
+.btn-colaboracion:hover,
+.btn-secundario:hover,
+.nosotros__texto > a:hover,
+.tarjeta-adopcion .btn-adopcion:hover,
+.item-info a:hover,
+.nav-bar__link:hover {
+  color: var(--color-texto);
+}
+
+/* Botones grandes: más altos y más anchos que antes */
+.btn-adopcion,
+.donaciones__boton,
+.btn-colaboracion {
+  padding: 16px 32px;   /* ~62px de alto en desktop */
+}
+
+/* =========================================================
+   MOBILE (hasta 768px): grilla de 4 columnas, todo en vertical
+   ========================================================= */
+@media (max-width: 768px) {
+  :root {
+    --columnas: 4;
+    --solape-hero: 48px;   /* en mobile el hero es más bajo, se monta menos */
+    --margen: 20px;        /* en mobile se mantiene el margen chico */
+    --texto-boton: 18px;
+  }
+
+  h1 { font-size: var(--texto-lg); }
+  h2 { font-size: var(--texto-base); }
+  h3 { font-size: var(--texto-sm); }
+
+  .main {
+    row-gap: var(--espacio-seccion);
+    padding-block: var(--espacio-seccion);
+  }
+
+  /* Header: logo arriba, menú en grilla de 2 columnas */
+  .header {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .header__logo-texto {
+    font-size: var(--texto-sm);
+  }
+
+  .nav-bar {
+    width: 100%;
+  }
+
+  .nav-bar__lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav-bar__link {
+    width: 100%;
+    padding-inline: var(--espacio-interno);
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 260px;
+    margin-bottom: calc(-1 * var(--espacio-seccion));
+  }
+
+  .hero__contenido {
+    padding: var(--espacio-contenido);
+  }
+
+  /* Todo lo que iba en columnas pasa a ocupar el ancho completo */
+  .nosotros__texto,
+  .nosotros__figura,
+  .seccion-equipo,
+  .seccion-contacto,
+  .requisitos__tarjeta--intro,
+  .requisitos__tarjeta--condiciones,
+  .requisitos__tarjeta--antes,
+  .requisitos__tarjeta--implica,
+  .requisitos__tarjeta--brindamos,
+  .actividades__tarjeta,
+  .seccion-formulario,
+  .donaciones__bloque {
+    grid-column: 1 / -1;
+  }
+
+  /* En mobile el gatito baja debajo del texto */
+  .nosotros__figura {
+    grid-row: 2;
+    padding: var(--espacio-contenido);
+  }
+
+  .nosotros__texto {
+    padding-top: 0;
+  }
+
+  .nosotros__descripcion,
+  .nosotros__texto p {
+    font-size: var(--texto-sm);
+  }
+
+  .item-info {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .item-info > img,
+  .item-info > :not(img) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .info-doble,
+  .actividades__grid {
+    row-gap: var(--espacio-contenido);
+  }
+
+  /* Tarjetas de animales: 2 por fila (cada una ocupa 2 de las 4 columnas).
+     El container query hace que se vean compactas en este ancho */
+  .adopciones__lista {
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  }
+
+  .adopciones__item {
+    grid-column: span 2;
+  }
+
+  /* Tarjeta ancha de adopción en vertical */
+  .tarjeta-adopcion {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .actividades__cuerpo {
+    align-items: center;
+    text-align: center;
+    width: auto;
+    max-width: none;
+  }
+
+  /* Requisitos y voluntariado: tarjetas a todo el ancho,
+     la imagen decorativa baja dentro de la tarjeta */
+  .requisitos__tarjeta,
+  .requisitos__tarjeta--intro,
+  .requisitos__tarjeta--condiciones,
+  .requisitos__tarjeta--antes,
+  .requisitos__tarjeta--implica,
+  .requisitos__tarjeta--brindamos {
+    padding: var(--espacio-contenido);
+  }
+
+  /* Nosotros */
+  .quienes-somos__tarjeta,
+  .quienes-somos__legal,
+  .quienes-somos__figura {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .quienes-somos__tarjeta {
+    padding: var(--espacio-contenido);
+  }
+
+  /* Huellas verticales: en mobile el margen es de 20px, no entran */
+  .main:has(.quienes-somos) .huellas-vertical,
+  .main:has(.requisitos) .huellas-vertical {
+    display: none;
+  }
+
+  /* Equipo: una sola columna, logo centrado debajo del título, sin huellas */
+  .organigrama__lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organigrama__item--presidente {
+    width: 100%;
+  }
+
+  .organigrama__icono {
+    position: static;
+    display: block;
+    width: 96px;
+    margin-inline: auto;
+  }
+
+  .main:has(.organigrama) .huellas-vertical {
+    display: none;
+  }
+
+  /* Donaciones */
+  .donaciones__suscripciones {
+    grid-template-columns: 1fr;
+  }
+
+  .donaciones__lugares {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .donaciones__lugar-direccion {
+    margin-bottom: 8px;
+  }
+
+  /* El icono de donar baja debajo del título y se centra */
+  .donaciones__icono-titulo {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    width: 72px;
+  }
+
+  .donaciones__huellas {
+    display: none;
+  }
+
+  .donaciones__subtitulo {
+    font-size: var(--texto-base);
+  }
+
+  /* Formulario */
+  .formulario__tarjeta {
+    padding: var(--espacio-contenido);
+  }
+
+  .formulario__enviar {
+    align-self: stretch;
+  }
+
+  /* Footer en vertical */
+  .footer {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  /* Cómo ayudar, equipo y contacto: textos escalados para pantallas chicas */
+  .actividades__tarjeta,
+  .actividades__link,
+  .actividades__cuerpo p,
+  .item-info {
+    font-size: var(--texto-sm);
+  }
+
+  .actividades__cuerpo h3 {
+    font-size: var(--texto-base);
+  }
+
+  .actividades__titulo,
+  .equipo__titulo,
+  .contacto__titulo {
+    font-size: var(--texto-base);
+  }
+}
